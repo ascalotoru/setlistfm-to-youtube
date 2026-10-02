@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "Setlist.fm → YouTube",
+    "tagline": "Convierte cualquier setlist de setlist.fm en una lista de reproducción de YouTube."
+  },
+  "header": {
+    "login": "Iniciar sesión con Google",
+    "logout": "Cerrar sesión",
+    "signedInAs": "Sesión de"
+  },
+  "form": {
+    "urlLabel": "URL del setlist",
+    "urlPlaceholder": "https://www.setlist.fm/setlist/...",
+    "load": "Cargar setlist",
+    "loading": "Cargando setlist..."
+  },
+  "options": {
+    "title": "Opciones",
+    "mainTapes": "Cintas propias",
+    "mainTapesHint": "Incluir canciones marcadas como @Tape del propio artista",
+    "foreignTapes": "Cintas de otros",
+    "foreignTapesHint": "Incluir canciones @Tape de otros artistas (usadas como intro, etc.)",
+    "coverOriginals": "Originales de versiones",
+    "coverOriginalsHint": "Si no se encuentra la versión del artista, buscar la canción original",
+    "splitMedleys": "Separar popurrís",
+    "splitMedleysHint": "Dividir canciones unidas con « / » en temas individuales"
+  },
+  "setlist": {
+    "heading": "Setlist cargado",
+    "date": "Fecha",
+    "venue": "Recinto",
+    "tour": "Gira",
+    "songs": "canciones",
+    "skippedTapes": "cintas omitidas",
+    "skippedMedleys": "popurrís omitidos",
+    "empty": "Este setlist no contiene canciones."
+  },
+  "actions": {
+    "search": "Buscar en YouTube",
+    "searching": "Buscando vídeos...",
+    "create": "Crear playlist",
+    "creating": "Creando playlist...",
+    "back": "Volver",
+    "retry": "Reintentar",
+    "remove": "Quitar",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "useSelected": "Usar seleccionado"
+  },
+  "match": {
+    "found": "coincidencias encontradas",
+    "notFound": "sin coincidencias",
+    "selectMatch": "Elegir vídeo",
+    "searching": "Buscando…",
+    "summary": "{matched} de {total} canciones con vídeo"
+  },
+  "privacy": {
+    "label": "Privacidad de la playlist",
+    "private": "Privada",
+    "unlisted": "No listada",
+    "public": "Pública"
+  },
+  "playlist": {
+    "titleLabel": "Título",
+    "titlePlaceholder": "Título de la playlist",
+    "descriptionLabel": "Descripción",
+    "descriptionPlaceholder": "Descripción opcional",
+    "created": "Playlist creada",
+    "open": "Abrir en YouTube",
+    "inserting": "Añadiendo vídeos… ({done}/{total})",
+    "inserted": "Se añadieron {count} vídeos.",
+    "skipped": "No se pudieron añadir {count} vídeos.",
+    "empty": "No hay vídeos seleccionados."
+  },
+  "quota": {
+    "title": "Cuota de la API",
+    "estimated": "Consumo estimado: ~{units} unidades de {daily} diarias.",
+    "capped": "El setlist supera el límite de {cap} canciones. Solo se procesarán las primeras {cap}.",
+    "warning": "Este setlist es largo y puede agotar la cuota diaria de YouTube."
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "invalidUrl": "La URL del setlist no es válida.",
+    "notFound": "No se encontró el setlist.",
+    "setlistfm": "Error al consultar setlist.fm.",
+    "unauthorized": "Necesitas iniciar sesión.",
+    "rateLimited": "Demasiadas peticiones. Espera un momento.",
+    "quota": "Se ha agotado la cuota de YouTube. Inténtalo mañana."
+  },
+  "auth": {
+    "signInToMatch": "Inicia sesión para buscar en YouTube.",
+    "signInToCreate": "Inicia sesión para crear la playlist."
+  },
+  "locale": {
+    "es": "Español",
+    "en": "English"
+  },
+  "footer": {
+    "note": "No afiliado a setlist.fm ni a YouTube."
+  }
+}
