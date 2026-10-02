@@ -53,6 +53,7 @@
     "notFound": "no matches",
     "selectMatch": "Choose video",
     "searching": "Searching…",
+    "preview": "Preview video",
     "summary": "{matched} of {total} songs matched"
   },
   "privacy": {

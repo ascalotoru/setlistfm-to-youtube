@@ -128,6 +128,15 @@ export function TrackRow({
                           {candidate.channelTitle}
                         </span>
                       </span>
+                      <a
+                        href={`https://www.youtube.com/watch?v=${candidate.videoId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={dict.match.preview}
+                        className="shrink-0 rounded-md border border-border px-2 py-1 text-[11px] text-muted hover:bg-surface-2 hover:text-foreground"
+                      >
+                        {dict.match.preview}
+                      </a>
                     </label>
                   </li>
                 );

@@ -53,6 +53,7 @@
     "notFound": "sin coincidencias",
     "selectMatch": "Elegir vídeo",
     "searching": "Buscando…",
+    "preview": "Ver vídeo",
     "summary": "{matched} de {total} canciones con vídeo"
   },
   "privacy": {
