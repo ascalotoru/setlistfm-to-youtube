@@ -33,7 +33,8 @@
     "songs": "songs",
     "skippedTapes": "tapes skipped",
     "skippedMedleys": "medleys skipped",
-    "empty": "This setlist has no songs."
+    "empty": "This setlist has no songs.",
+    "emptyHint": "setlist.fm may take a while to publish songs to its API. Try refreshing in a few minutes."
   },
   "actions": {
     "search": "Search on YouTube",

@@ -33,7 +33,8 @@
     "songs": "canciones",
     "skippedTapes": "cintas omitidas",
     "skippedMedleys": "popurrís omitidos",
-    "empty": "Este setlist no contiene canciones."
+    "empty": "Este setlist no contiene canciones.",
+    "emptyHint": "setlist.fm puede tardar en publicar las canciones en su API. Prueba a actualizar en unos minutos."
   },
   "actions": {
     "search": "Buscar en YouTube",

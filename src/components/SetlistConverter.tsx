@@ -96,7 +96,10 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
   async function loadSetlist(event: React.FormEvent) {
     event.preventDefault();
     if (!url.trim()) return;
+    await requestSetlist(false);
+  }
 
+  async function requestSetlist(refresh: boolean) {
     setLoading(true);
     setError(null);
     setAuthRequired(false);
@@ -105,7 +108,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
       const response = await fetch("/api/setlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, options }),
+        body: JSON.stringify({ url, options, refresh }),
       });
       const json = await response.json().catch(() => ({}));
 
@@ -360,7 +363,18 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
           </section>
 
           {tracks.length === 0 ? (
-            <p className="card p-4 text-sm text-muted">{dict.setlist.empty}</p>
+            <div className="card flex flex-col items-start gap-3 p-4 text-sm text-muted">
+              <p className="font-medium text-foreground">{dict.setlist.empty}</p>
+              <p>{dict.setlist.emptyHint}</p>
+              <button
+                type="button"
+                onClick={() => requestSetlist(true)}
+                disabled={loading}
+                className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-2 disabled:opacity-50"
+              >
+                {loading ? dict.form.loading : dict.actions.retry}
+              </button>
+            </div>
           ) : (
             <>
           <section className="flex flex-wrap items-center justify-between gap-3">

@@ -11,6 +11,7 @@ export const optionsSchema = z.object({
 export const setlistRequestSchema = z.object({
   url: z.string().trim().min(1),
   options: optionsSchema.default(DEFAULT_OPTIONS),
+  refresh: z.boolean().default(false),
 });
 
 export const matchRequestSchema = z.object({
