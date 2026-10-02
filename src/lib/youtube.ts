@@ -152,6 +152,75 @@ export interface InsertResult {
   failures: Array<{ videoId: string; status: number; reason?: string }>;
 }
 
+const TRANSIENT_REASONS = new Set([
+  "SERVICE_UNAVAILABLE",
+  "backendError",
+  "internalError",
+  "rateLimitExceeded",
+]);
+
+export function isRetryable(status: number, reason?: string): boolean {
+  if (status === 429 || status >= 500) return true;
+  if (reason && TRANSIENT_REASONS.has(reason)) return true;
+  return false;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function insertOne(
+  accessToken: string,
+  playlistId: string,
+  videoId: string,
+): Promise<{ ok: true } | { ok: false; status: number; reason?: string; message: string }> {
+  const maxAttempts = 5;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const response = await fetch(`${YT_BASE}/playlistItems?part=snippet`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        snippet: {
+          playlistId,
+          resourceId: { kind: "youtube#video", videoId },
+        },
+      }),
+      cache: "no-store",
+    });
+
+    if (response.ok) return { ok: true };
+
+    const error = await toYouTubeError(
+      response,
+      `No se pudo insertar el vídeo (${response.status})`,
+    );
+
+    if (error.reason === "quotaExceeded") throw error;
+
+    if (isRetryable(response.status, error.reason) && attempt < maxAttempts - 1) {
+      const delay = 400 * 2 ** attempt + Math.floor(Math.random() * 250);
+      console.warn(
+        `[youtube] retry ${videoId} attempt=${attempt + 1} status=${response.status} reason=${error.reason ?? "?"} in ${delay}ms`,
+      );
+      await sleep(delay);
+      continue;
+    }
+
+    return {
+      ok: false,
+      status: response.status,
+      reason: error.reason,
+      message: error.message,
+    };
+  }
+
+  return { ok: false, status: 0, reason: "retries_exhausted", message: "retries exhausted" };
+}
+
 export async function insertPlaylistItems(
   accessToken: string,
   playlistId: string,
@@ -167,55 +236,24 @@ export async function insertPlaylistItems(
       const videoId = queue.shift();
       if (!videoId) return;
 
-      const response = await fetch(`${YT_BASE}/playlistItems?part=snippet`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          snippet: {
-            playlistId,
-            resourceId: { kind: "youtube#video", videoId },
-          },
-        }),
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        const error = await toYouTubeError(
-          response,
-          `No se pudo insertar el vídeo (${response.status})`,
-        );
-
-        if (error.reason === "quotaExceeded") {
-          console.error("[youtube] quota exceeded while inserting", videoId);
-          throw error;
-        }
-
-        if (
-          response.status === 403 ||
-          response.status === 404 ||
-          response.status === 409
-        ) {
-          skipped += 1;
-          failures.push({
-            videoId,
-            status: response.status,
-            reason: error.reason,
-          });
-          console.warn(
-            `[youtube] skip ${videoId} status=${response.status} reason=${error.reason ?? "?"} ${error.message}`,
-          );
-          continue;
-        }
-
-        throw error;
+      const result = await insertOne(accessToken, playlistId, videoId);
+      if (result.ok) {
+        inserted += 1;
+        continue;
       }
-      inserted += 1;
+
+      skipped += 1;
+      failures.push({
+        videoId,
+        status: result.status,
+        reason: result.reason,
+      });
+      console.warn(
+        `[youtube] skip ${videoId} status=${result.status} reason=${result.reason ?? "?"} ${result.message}`,
+      );
     }
   }
 
-  await Promise.all(Array.from({ length: 4 }, () => worker()));
+  await Promise.all(Array.from({ length: 2 }, () => worker()));
   return { inserted, skipped, failures };
 }

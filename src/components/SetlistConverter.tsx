@@ -27,7 +27,7 @@ interface MatchResponse {
   matches: TrackMatch[];
 }
 
-const CHUNK_SIZE = 20;
+const CHUNK_SIZE = 10;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
