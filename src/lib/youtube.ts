@@ -146,14 +146,21 @@ export async function createPlaylist(
   };
 }
 
+export interface InsertResult {
+  inserted: number;
+  skipped: number;
+  failures: Array<{ videoId: string; status: number; reason?: string }>;
+}
+
 export async function insertPlaylistItems(
   accessToken: string,
   playlistId: string,
   videoIds: string[],
-): Promise<{ inserted: number; skipped: number }> {
+): Promise<InsertResult> {
   const queue = [...videoIds];
   let inserted = 0;
   let skipped = 0;
+  const failures: InsertResult["failures"] = [];
 
   async function worker() {
     while (queue.length > 0) {
@@ -176,19 +183,39 @@ export async function insertPlaylistItems(
       });
 
       if (!response.ok) {
-        if (response.status === 403 || response.status === 404 || response.status === 409) {
-          skipped += 1;
-          continue;
-        }
-        throw await toYouTubeError(
+        const error = await toYouTubeError(
           response,
           `No se pudo insertar el vídeo (${response.status})`,
         );
+
+        if (error.reason === "quotaExceeded") {
+          console.error("[youtube] quota exceeded while inserting", videoId);
+          throw error;
+        }
+
+        if (
+          response.status === 403 ||
+          response.status === 404 ||
+          response.status === 409
+        ) {
+          skipped += 1;
+          failures.push({
+            videoId,
+            status: response.status,
+            reason: error.reason,
+          });
+          console.warn(
+            `[youtube] skip ${videoId} status=${response.status} reason=${error.reason ?? "?"} ${error.message}`,
+          );
+          continue;
+        }
+
+        throw error;
       }
       inserted += 1;
     }
   }
 
   await Promise.all(Array.from({ length: 4 }, () => worker()));
-  return { inserted, skipped };
+  return { inserted, skipped, failures };
 }

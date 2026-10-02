@@ -30,11 +30,13 @@ export async function POST(request: Request) {
     if (error instanceof YouTubeError) {
       console.error("[playlist] YouTube error", error.status, error.reason, error.message);
       const code =
-        error.status === 401
-          ? "unauthorized"
-          : error.status === 403
-            ? "youtube_forbidden"
-            : "youtube_error";
+        error.reason === "quotaExceeded"
+          ? "quota"
+          : error.status === 401
+            ? "unauthorized"
+            : error.status === 403
+              ? "youtube_forbidden"
+              : "youtube_error";
       return Response.json(
         { error: code, reason: error.reason, message: error.message },
         { status: 502 },

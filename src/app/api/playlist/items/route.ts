@@ -29,12 +29,21 @@ export async function POST(request: Request) {
       parsed.data.playlistId,
       parsed.data.videoIds,
     );
+    console.log(
+      `[playlist-items] playlist=${parsed.data.playlistId} requested=${parsed.data.videoIds.length} inserted=${result.inserted} skipped=${result.skipped}`,
+    );
     return Response.json(result);
   } catch (error) {
     if (error instanceof YouTubeError) {
       console.error("[playlist-items] YouTube error", error.status, error.reason, error.message);
+      const code =
+        error.reason === "quotaExceeded"
+          ? "quota"
+          : error.status === 403
+            ? "youtube_forbidden"
+            : "youtube_error";
       return Response.json(
-        { error: "youtube_error", reason: error.reason, message: error.message },
+        { error: code, reason: error.reason, message: error.message },
         { status: 502 },
       );
     }

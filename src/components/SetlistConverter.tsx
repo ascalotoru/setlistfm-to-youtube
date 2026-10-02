@@ -283,10 +283,15 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
         const items = await itemsResponse.json().catch(() => ({}));
         if (!itemsResponse.ok) {
           setError(messageForError(items.error ?? "unknown", items.message ?? items.reason));
+          setSkipped(skippedCount);
+          setPlaylist(created as { id: string; url: string });
           return;
         }
         done += items.inserted ?? 0;
         skippedCount += items.skipped ?? 0;
+        if (items.failures?.length) {
+          console.warn("[playlist] skipped videos", items.failures);
+        }
         setProgress({ done, total: videoIds.length });
       }
 
