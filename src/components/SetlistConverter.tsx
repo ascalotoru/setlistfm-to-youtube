@@ -326,23 +326,18 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
               disabled={loading || Boolean(data)}
               className="flex-1 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm outline-none focus:border-accent disabled:opacity-60"
             />
-            {data ? (
-              <button
-                type="button"
-                onClick={reset}
-                className="rounded-md border border-border px-4 py-2 text-sm hover:bg-surface-2"
-              >
-                {dict.actions.back}
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={loading || !url.trim()}
-                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {loading ? dict.form.loading : dict.form.load}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => (data ? reset() : requestSetlist(false))}
+              disabled={!data && (loading || !url.trim())}
+              className={
+                data
+                  ? "rounded-md border border-border px-4 py-2 text-sm hover:bg-surface-2"
+                  : "rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              }
+            >
+              {data ? dict.actions.back : loading ? dict.form.loading : dict.form.load}
+            </button>
           </div>
         </div>
 
