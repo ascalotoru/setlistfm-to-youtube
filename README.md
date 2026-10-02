@@ -131,4 +131,6 @@ Not affiliated with setlist.fm or YouTube.
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later).
+
+Because AGPL section 13 requires offering the source to users interacting with the app over a network, the UI footer links back to this repository.
