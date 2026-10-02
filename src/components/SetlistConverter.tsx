@@ -359,6 +359,10 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
             </div>
           </section>
 
+          {tracks.length === 0 ? (
+            <p className="card p-4 text-sm text-muted">{dict.setlist.empty}</p>
+          ) : (
+            <>
           <section className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -483,6 +487,8 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
               </div>
             ) : null}
           </section>
+            </>
+          )}
         </>
       ) : null}
     </div>
