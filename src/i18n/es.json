@@ -85,6 +85,8 @@
     "invalidUrl": "La URL del setlist no es válida.",
     "notFound": "No se encontró el setlist.",
     "setlistfm": "Error al consultar setlist.fm.",
+    "youtubeForbidden": "YouTube rechazó la petición (403). Comprueba que YouTube Data API v3 está habilitada y que aceptaste el permiso de YouTube al iniciar sesión.",
+    "youtubeError": "Error de la API de YouTube.",
     "unauthorized": "Necesitas iniciar sesión.",
     "rateLimited": "Demasiadas peticiones. Espera un momento.",
     "quota": "Se ha agotado la cuota de YouTube. Inténtalo mañana."

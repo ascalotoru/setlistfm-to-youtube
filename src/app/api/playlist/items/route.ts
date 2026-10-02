@@ -1,7 +1,7 @@
 import { getAccessToken, getSession } from "@/lib/auth";
 import { clientIdentifier, enforceRateLimit } from "@/lib/ratelimit";
 import { insertItemsSchema } from "@/lib/schemas";
-import { insertPlaylistItems } from "@/lib/youtube";
+import { insertPlaylistItems, YouTubeError } from "@/lib/youtube";
 
 export const maxDuration = 60;
 
@@ -30,7 +30,15 @@ export async function POST(request: Request) {
       parsed.data.videoIds,
     );
     return Response.json({ inserted });
-  } catch {
+  } catch (error) {
+    if (error instanceof YouTubeError) {
+      console.error("[playlist-items] YouTube error", error.status, error.reason, error.message);
+      return Response.json(
+        { error: "youtube_error", reason: error.reason, message: error.message },
+        { status: 502 },
+      );
+    }
+    console.error("[playlist-items] unexpected error", error);
     return Response.json({ error: "unknown" }, { status: 502 });
   }
 }

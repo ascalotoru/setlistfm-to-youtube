@@ -7,12 +7,32 @@ const SEARCH_TTL = 60 * 60 * 24 * 30;
 
 export class YouTubeError extends Error {
   status: number;
+  reason?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, reason?: string) {
     super(message);
     this.name = "YouTubeError";
     this.status = status;
+    this.reason = reason;
   }
+}
+
+async function toYouTubeError(
+  response: Response,
+  fallback: string,
+): Promise<YouTubeError> {
+  let reason: string | undefined;
+  let message = fallback;
+  try {
+    const body = (await response.json()) as {
+      error?: { message?: string; errors?: Array<{ reason?: string }> };
+    };
+    reason = body.error?.errors?.[0]?.reason;
+    if (body.error?.message) message = body.error.message;
+  } catch {
+    // ignore parse errors
+  }
+  return new YouTubeError(message, response.status, reason);
 }
 
 function authHeaders(accessToken?: string): Record<string, string> {
@@ -116,10 +136,7 @@ export async function createPlaylist(
   });
 
   if (!response.ok) {
-    throw new YouTubeError(
-      `No se pudo crear la playlist (${response.status})`,
-      response.status,
-    );
+    throw await toYouTubeError(response, `No se pudo crear la playlist (${response.status})`);
   }
 
   const data = (await response.json()) as { id: string };

@@ -1,7 +1,7 @@
 import { getAccessToken, getSession } from "@/lib/auth";
 import { clientIdentifier, enforceRateLimit } from "@/lib/ratelimit";
 import { createPlaylistSchema } from "@/lib/schemas";
-import { createPlaylist } from "@/lib/youtube";
+import { createPlaylist, YouTubeError } from "@/lib/youtube";
 
 export const maxDuration = 60;
 
@@ -26,7 +26,21 @@ export async function POST(request: Request) {
     const accessToken = await getAccessToken(session);
     const playlist = await createPlaylist(accessToken, parsed.data);
     return Response.json(playlist);
-  } catch {
+  } catch (error) {
+    if (error instanceof YouTubeError) {
+      console.error("[playlist] YouTube error", error.status, error.reason, error.message);
+      const code =
+        error.status === 401
+          ? "unauthorized"
+          : error.status === 403
+            ? "youtube_forbidden"
+            : "youtube_error";
+      return Response.json(
+        { error: code, reason: error.reason, message: error.message },
+        { status: 502 },
+      );
+    }
+    console.error("[playlist] unexpected error", error);
     return Response.json({ error: "unknown" }, { status: 502 });
   }
 }

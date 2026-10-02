@@ -72,25 +72,39 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
     [activeTracks, selected],
   );
 
-  function messageForError(code: string): string {
+  function messageForError(code: string, detail?: string): string {
+    let message: string;
     switch (code) {
       case "invalid_url":
       case "invalid_request":
-        return dict.errors.invalidUrl;
+        message = dict.errors.invalidUrl;
+        break;
       case "not_found":
-        return dict.errors.notFound;
+        message = dict.errors.notFound;
+        break;
       case "rate_limited":
-        return dict.errors.rateLimited;
+        message = dict.errors.rateLimited;
+        break;
       case "quota":
-        return dict.errors.quota;
+        message = dict.errors.quota;
+        break;
       case "unauthorized":
-        return dict.errors.unauthorized;
+        message = dict.errors.unauthorized;
+        break;
       case "missing_api_key":
       case "api_error":
-        return dict.errors.setlistfm;
+        message = dict.errors.setlistfm;
+        break;
+      case "youtube_forbidden":
+        message = dict.errors.youtubeForbidden;
+        break;
+      case "youtube_error":
+        message = dict.errors.youtubeError;
+        break;
       default:
-        return dict.errors.generic;
+        message = dict.errors.generic;
     }
+    return detail ? `${message} (${detail})` : message;
   }
 
   async function loadSetlist(event: React.FormEvent) {
@@ -113,7 +127,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
       const json = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        setError(messageForError(json.error ?? "unknown"));
+        setError(messageForError(json.error ?? "unknown", json.message ?? json.reason));
         return;
       }
 
@@ -170,7 +184,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
         return;
       }
       if (!response.ok) {
-        setError(messageForError(json.error ?? "unknown"));
+        setError(messageForError(json.error ?? "unknown", json.message ?? json.reason));
         return;
       }
 
@@ -248,7 +262,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
       }
       const created = await createResponse.json().catch(() => ({}));
       if (!createResponse.ok) {
-        setError(messageForError(created.error ?? "unknown"));
+        setError(messageForError(created.error ?? "unknown", created.message ?? created.reason));
         return;
       }
 
@@ -261,7 +275,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
         });
         const items = await itemsResponse.json().catch(() => ({}));
         if (!itemsResponse.ok) {
-          setError(messageForError(items.error ?? "unknown"));
+          setError(messageForError(items.error ?? "unknown", items.message ?? items.reason));
           return;
         }
         done += items.inserted ?? 0;

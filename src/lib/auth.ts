@@ -220,7 +220,8 @@ async function refreshAccessToken(refreshToken: string): Promise<TokenResponse> 
   });
 
   if (!response.ok) {
-    throw new Error(`Refresco de token falló (${response.status})`);
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Refresco de token falló (${response.status}): ${detail}`);
   }
   return (await response.json()) as TokenResponse;
 }

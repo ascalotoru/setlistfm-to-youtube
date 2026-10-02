@@ -85,6 +85,8 @@
     "invalidUrl": "The setlist URL is not valid.",
     "notFound": "Setlist not found.",
     "setlistfm": "Error querying setlist.fm.",
+    "youtubeForbidden": "YouTube rejected the request (403). Check that YouTube Data API v3 is enabled and that you accepted the YouTube permission when signing in.",
+    "youtubeError": "YouTube API error.",
     "unauthorized": "You need to sign in.",
     "rateLimited": "Too many requests. Please wait a moment.",
     "quota": "YouTube quota exhausted. Try again tomorrow."
