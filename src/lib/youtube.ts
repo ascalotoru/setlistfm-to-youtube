@@ -150,9 +150,10 @@ export async function insertPlaylistItems(
   accessToken: string,
   playlistId: string,
   videoIds: string[],
-): Promise<number> {
+): Promise<{ inserted: number; skipped: number }> {
   const queue = [...videoIds];
   let inserted = 0;
+  let skipped = 0;
 
   async function worker() {
     while (queue.length > 0) {
@@ -175,10 +176,13 @@ export async function insertPlaylistItems(
       });
 
       if (!response.ok) {
-        if (response.status === 404 || response.status === 403) continue;
-        throw new YouTubeError(
+        if (response.status === 403 || response.status === 404 || response.status === 409) {
+          skipped += 1;
+          continue;
+        }
+        throw await toYouTubeError(
+          response,
           `No se pudo insertar el vídeo (${response.status})`,
-          response.status,
         );
       }
       inserted += 1;
@@ -186,5 +190,5 @@ export async function insertPlaylistItems(
   }
 
   await Promise.all(Array.from({ length: 4 }, () => worker()));
-  return inserted;
+  return { inserted, skipped };
 }

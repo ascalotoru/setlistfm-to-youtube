@@ -24,12 +24,12 @@ export async function POST(request: Request) {
 
   try {
     const accessToken = await getAccessToken(session);
-    const inserted = await insertPlaylistItems(
+    const result = await insertPlaylistItems(
       accessToken,
       parsed.data.playlistId,
       parsed.data.videoIds,
     );
-    return Response.json({ inserted });
+    return Response.json(result);
   } catch (error) {
     if (error instanceof YouTubeError) {
       console.error("[playlist-items] YouTube error", error.status, error.reason, error.message);

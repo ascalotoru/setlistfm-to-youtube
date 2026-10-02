@@ -60,6 +60,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(
     null,
   );
+  const [skipped, setSkipped] = useState(0);
   const [playlist, setPlaylist] = useState<{ id: string; url: string } | null>(null);
 
   const activeTracks = useMemo(
@@ -236,9 +237,13 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
       return;
     }
 
-    const videoIds = activeTracks
-      .map((track) => selected[track.id])
-      .filter((id): id is string => Boolean(id));
+    const videoIds = Array.from(
+      new Set(
+        activeTracks
+          .map((track) => selected[track.id])
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
 
     if (videoIds.length === 0) {
       setError(dict.playlist.empty);
@@ -247,6 +252,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
 
     setCreating(true);
     setError(null);
+    setSkipped(0);
     setProgress({ done: 0, total: videoIds.length });
 
     try {
@@ -267,6 +273,7 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
       }
 
       let done = 0;
+      let skippedCount = 0;
       for (const group of chunk(videoIds, CHUNK_SIZE)) {
         const itemsResponse = await fetch("/api/playlist/items", {
           method: "POST",
@@ -279,9 +286,11 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
           return;
         }
         done += items.inserted ?? 0;
+        skippedCount += items.skipped ?? 0;
         setProgress({ done, total: videoIds.length });
       }
 
+      setSkipped(skippedCount);
       setPlaylist(created as { id: string; url: string });
     } catch {
       setError(dict.errors.generic);
@@ -504,6 +513,14 @@ export function SetlistConverter({ signedIn }: { signedIn: boolean }) {
             {playlist ? (
               <div className="rounded-md border border-border bg-surface-2/40 p-3">
                 <p className="text-sm font-medium">{dict.playlist.created}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {dict.playlist.inserted.replace("{count}", String(progress?.done ?? 0))}
+                </p>
+                {skipped > 0 ? (
+                  <p className="mt-1 text-sm text-amber-400">
+                    {dict.playlist.skipped.replace("{count}", String(skipped))}
+                  </p>
+                ) : null}
                 <a
                   href={playlist.url}
                   target="_blank"
