@@ -1,51 +1,51 @@
 # Setlist.fm → YouTube
 
-Convierte cualquier setlist de [setlist.fm](https://www.setlist.fm) en una lista de reproducción de YouTube. Pegas la URL, revisas las coincidencias y creas la playlist en tu cuenta de Google.
+Turn any [setlist.fm](https://www.setlist.fm) setlist into a YouTube playlist. Paste the URL, review the matches, and create the playlist on your Google account.
 
-Inspirado en [SetlistFmToSpotifyPlaylist](https://github.com/Selbi182/SetlistFmToSpotifyPlaylist), pero para YouTube.
+Inspired by [SetlistFmToSpotifyPlaylist](https://github.com/Selbi182/SetlistFmToSpotifyPlaylist), but for YouTube.
 
 ## Stack
 
 - **Next.js 16** (App Router, Turbopack) + React 19 + TypeScript
 - **Tailwind CSS v4**
-- **Auth.js manual**: OAuth 2.0 de Google (scope `youtube`) con cookie de sesión cifrada (JWE vía `jose`)
-- **Upstash Redis** para caché de búsquedas/tokens y rate limiting (fallback en memoria en dev)
-- **Vitest** para tests unitarios
+- **Manual OAuth 2.0** with Google (`youtube` scope), session stored in an encrypted JWE cookie via `jose`
+- **Upstash Redis** for search/token caching and rate limiting (in-memory fallback in dev)
+- **Vitest** for unit tests
 
-## Cómo funciona
+## How it works
 
-1. `POST /api/setlist` — parsea la URL, consulta la API de setlist.fm y normaliza las canciones aplicando las opciones.
-2. `POST /api/match` — busca cada tema en YouTube (`search.list`), puntúa los resultados y devuelve los 3 mejores candidatos.
-3. `POST /api/playlist` — crea la playlist (`playlists.insert`).
-4. `POST /api/playlist/items` — añade los vídeos en lotes de 20 (`playlistItems.insert`), orquestado desde el cliente para evitar timeouts.
+1. `POST /api/setlist` — parses the URL, queries the setlist.fm API, and normalizes the songs applying the options.
+2. `POST /api/match` — searches each track on YouTube (`search.list`), scores the results, and returns the top 3 candidates.
+3. `POST /api/playlist` — creates the playlist (`playlists.insert`).
+4. `POST /api/playlist/items` — adds the videos in batches of 10 (`playlistItems.insert`), orchestrated from the client to avoid serverless timeouts. Transient YouTube errors are retried with exponential backoff.
 
-## Requisitos previos
+## Prerequisites
 
-### 1. API key de setlist.fm
+### 1. setlist.fm API key
 
-Regístrate y solicita una key en <https://api.setlist.fm/docs/1.0/index.html>. Se envía en la cabecera `x-api-key`.
+Sign up and request a key at <https://api.setlist.fm/docs/1.0/index.html>. It is sent in the `x-api-key` header.
 
 ### 2. Google Cloud (OAuth + YouTube Data API)
 
-1. Crea un proyecto en <https://console.cloud.google.com>.
-2. Habilita **YouTube Data API v3** (APIs & Services → Library).
-3. Configura la pantalla de consentimiento (OAuth consent screen). El scope `https://www.googleapis.com/auth/youtube` es **sensible**: mientras la app esté en modo *Testing* solo podrán usarla los usuarios de prueba que añadas. Para uso público hay que pasar la verificación de Google.
-4. Crea credenciales **OAuth client ID** de tipo *Web application*.
-5. Añade los redirect URIs autorizados:
+1. Create a project at <https://console.cloud.google.com>.
+2. Enable **YouTube Data API v3** (APIs & Services → Library).
+3. Configure the OAuth consent screen. The `https://www.googleapis.com/auth/youtube` scope is **sensitive**: while the app is in *Testing* mode only the test users you add can use it. Public use requires Google verification.
+4. Create **OAuth client ID** credentials of type *Web application*.
+5. Add the authorized redirect URIs:
    - `http://localhost:3000/api/auth/callback/google`
-   - `https://<tu-dominio>/api/auth/callback/google`
+   - `https://<your-domain>/api/auth/callback/google`
 
 ### 3. Upstash Redis
 
-Crea una base de datos gratuita en <https://console.upstash.com> y copia la `REST URL` y el `REST TOKEN`. Sin estas variables la app usa una caché en memoria (solo válida para desarrollo).
+Create a free database at <https://console.upstash.com> and copy the `REST URL` and `REST TOKEN`. Without these variables the app uses an in-memory cache (development only).
 
-## Configuración local
+## Local setup
 
 ```bash
 cp .env.example .env.local
 ```
 
-Rellena `.env.local`:
+Fill in `.env.local`:
 
 ```bash
 SETLISTFM_API_KEY=...
@@ -53,78 +53,82 @@ GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 AUTH_SECRET=            # openssl rand -base64 32
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-YOUTUBE_API_KEY=        # opcional; si falta se usa el token OAuth del usuario
+YOUTUBE_API_KEY=        # optional; falls back to the user's OAuth token
 UPSTASH_REDIS_REST_URL=...
 UPSTASH_REDIS_REST_TOKEN=...
 NEXT_PUBLIC_MAX_TRACKS=60
 ```
 
-Instala y arranca:
+Install and run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre <http://localhost:3000>.
+Open <http://localhost:3000>.
 
-## Deploy en Vercel
+## Deploying to Vercel
 
-1. Importa el repositorio en Vercel.
-2. Añade todas las variables de `.env.example` en *Settings → Environment Variables*. En producción:
-   - `NEXT_PUBLIC_APP_URL=https://<tu-dominio>`
-   - añade `https://<tu-dominio>/api/auth/callback/google` a los redirect URIs de Google Cloud.
+1. Import the repository into Vercel.
+2. Add all the variables from `.env.example` under *Settings → Environment Variables*. In production:
+   - `NEXT_PUBLIC_APP_URL=https://<your-domain>`
+   - add `https://<your-domain>/api/auth/callback/google` to the Google Cloud authorized redirect URIs.
 3. Deploy.
 
-## Cuota de YouTube (importante)
+## YouTube quota (important)
 
-La YouTube Data API v3 concede **10.000 unidades/día** por proyecto. Costes:
+The YouTube Data API v3 grants **10,000 units/day** per project. Costs:
 
-| Operación              | Unidades |
-| ---------------------- | -------- |
-| `search.list`          | 100      |
-| `playlists.insert`     | 50       |
-| `playlistItems.insert` | 50       |
+| Operation              | Units |
+| ---------------------- | ----- |
+| `search.list`          | 100   |
+| `playlists.insert`     | 50    |
+| `playlistItems.insert` | 50    |
 
-Un setlist de 60 canciones consume ~9.050 unidades, cerca del límite diario. Medidas implementadas:
+A 60-song setlist consumes ~9,050 units, close to the daily limit. Safeguards in place:
 
-- **Caché global** de resultados de búsqueda en Redis (30 días) — ahorra búsquedas entre usuarios.
-- **Aviso y límite** (`NEXT_PUBLIC_MAX_TRACKS`, por defecto 60): los temas sobrantes se descartan antes de gastar cuota.
-- **Rate limiting** por IP en todos los endpoints.
+- **Global search cache** in Redis (30 days) — saves searches across users.
+- **Warning and limit** (`NEXT_PUBLIC_MAX_TRACKS`, default 60): extra tracks are dropped before spending quota.
+- **Rate limiting** per IP on every endpoint.
 
-Para más volumen, solicita un aumento de cuota en Google Cloud.
+For more volume, request a quota increase in Google Cloud.
 
-## Estructura
+## Project structure
 
 ```
 src/
-  app/[locale]/            # UI (es/en) con root layout por locale
+  app/[locale]/            # UI (es/en) with a root layout per locale
   app/api/
-    auth/                  # login, callback, session, logout (OAuth Google)
+    auth/                  # login, callback, session, logout (Google OAuth)
     setlist/               # setlist.fm → tracks
-    match/                 # tracks → candidatos de YouTube
-    playlist/              # crear playlist
-    playlist/items/        # insertar vídeos (lotes)
+    match/                 # tracks → YouTube candidates
+    playlist/              # create playlist
+    playlist/items/        # insert videos (batches)
   components/              # SetlistConverter, TrackRow, OptionsPanel...
-  i18n/                    # diccionarios es/en + provider
+  i18n/                    # es/en dictionaries + provider
   lib/                     # auth, setlistfm, youtube, match, cache, quota...
-  proxy.ts                 # redirección de locale (ex-middleware)
+  proxy.ts                 # locale redirect (former middleware)
 ```
 
 ## Scripts
 
 ```bash
-npm run dev        # desarrollo
-npm run build      # build de producción
+npm run dev        # development
+npm run build      # production build
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest
 ```
 
-## Limitaciones
+## Limitations
 
-- La coincidencia de vídeos es heurística; revisa el preview antes de crear la playlist.
-- Algunos vídeos pueden tener el embed o la reproducción restringidos por región.
-- Si un usuario ya autorizó la app y no se guarda `refresh_token`, vuelve a conceder permiso (`prompt=consent` ya está forzado).
+- Video matching is heuristic; review the preview before creating the playlist.
+- Some videos may have embedding or playback restricted by region.
+- If a user already authorized the app without a stored `refresh_token`, they must grant permission again (`prompt=consent` is already forced).
 
-No afiliado a setlist.fm ni a YouTube.
+Not affiliated with setlist.fm or YouTube.
+
+## License
+
+[MIT](LICENSE)
