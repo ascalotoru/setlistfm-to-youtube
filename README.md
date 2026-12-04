@@ -39,6 +39,8 @@ Sign up and request a key at <https://api.setlist.fm/docs/1.0/index.html>. It is
 
 Create a free database at <https://console.upstash.com> and copy the `REST URL` and `REST TOKEN`. Without these variables the app uses an in-memory cache (development only).
 
+On Vercel, install the Upstash integration instead of setting these by hand: it injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which the app reads with priority over the `UPSTASH_*` names.
+
 ## Local setup
 
 ```bash
